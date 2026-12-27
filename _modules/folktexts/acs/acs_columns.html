@@ -1,0 +1,838 @@
+
+
+
+<!DOCTYPE html>
+<html class="writer-html5" lang="en" data-content_root="../../../">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>folktexts.acs.acs_columns &mdash; folktexts 0.7.1 documentation</title>
+      <link rel="stylesheet" type="text/css" href="../../../_static/pygments.css?v=b86133f3" />
+      <link rel="stylesheet" type="text/css" href="../../../_static/css/theme.css?v=9edc463e" />
+      <link rel="stylesheet" type="text/css" href="../../../_static/copybutton.css?v=76b2166b" />
+      <link rel="stylesheet" type="text/css" href="../../../_static/sg_gallery.css?v=c83e6b79" />
+      <link rel="stylesheet" type="text/css" href="../../../_static/custom.css?v=41710f8f" />
+
+  
+      <script src="../../../_static/jquery.js?v=5d32c60e"></script>
+      <script src="../../../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
+      <script src="../../../_static/documentation_options.js?v=5a057da9"></script>
+      <script src="../../../_static/doctools.js?v=9a2dae69"></script>
+      <script src="../../../_static/sphinx_highlight.js?v=dc90522c"></script>
+      <script src="../../../_static/clipboard.min.js?v=a7894cd8"></script>
+      <script src="../../../_static/copybutton.js?v=f281be69"></script>
+      <script crossorigin="anonymous" integrity="sha256-Ae2Vz/4ePdIu6ZyI/5ZGsYnb+m0JlOmKPjt6XZ9JJkA=" src="https://cdnjs.cloudflare.com/ajax/libs/require.js/2.3.4/require.min.js"></script>
+      <script src="../../../_static/custom.js?v=882eb7ae"></script>
+    <script src="../../../_static/js/theme.js"></script>
+    <link rel="index" title="Index" href="../../../genindex.html" />
+    <link rel="search" title="Search" href="../../../search.html" /> 
+</head>
+
+<body class="wy-body-for-nav"> 
+  <div class="wy-grid-for-nav">
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side">
+      <div class="wy-side-scroll">
+        <div class="wy-side-nav-search" >
+  <a href="../../../index.html" class="icon icon-home">
+    folktexts
+  </a>
+    <div class="version">0.7.1</div>
+<div role="search">
+  <form id="rtd-search-form" class="wy-form" action="../../../search.html" method="get">
+    <input type="text" name="q" placeholder="Search docs" aria-label="Search docs" />
+    <input type="hidden" name="check_keywords" value="yes" />
+    <input type="hidden" name="area" value="default" />
+  </form>
+</div>
+
+        </div><div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="Navigation menu">
+              <ul>
+<li class="toctree-l1"><a class="reference internal" href="../../../index.html">🏠 Home</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../readme.html">📖 Readme file</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../configuring_prompts.html">🎛️ Configuring prompts</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../updates.html">📝 Updates</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../source/modules.html">⚙️ API reference</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../notebooks.html">📓 Example notebooks</a></li>
+</ul>
+
+        </div>
+      </div>
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="Mobile navigation menu" >
+          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+          <a href="../../../index.html">folktexts</a>
+      </nav>
+
+      <div class="wy-nav-content">
+        <div class="rst-content">
+          <div role="navigation" aria-label="Page navigation">
+  <ul class="wy-breadcrumbs">
+      <li><a href="../../../index.html" class="icon icon-home" aria-label="Home"></a></li>
+          <li class="breadcrumb-item"><a href="../../index.html">Module code</a></li>
+      <li class="breadcrumb-item active">folktexts.acs.acs_columns</li>
+      <li class="wy-breadcrumbs-aside">
+      </li>
+  </ul>
+  <hr/>
+</div>
+          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
+           <div itemprop="articleBody">
+             
+  <h1>Source code for folktexts.acs.acs_columns</h1><div class="highlight"><pre>
+<span></span><span class="sd">"""Module to hold ACS column mappings from values to natural text."""</span>
+
+<span class="kn">from</span><span class="w"> </span><span class="nn">functools</span><span class="w"> </span><span class="kn">import</span> <span class="n">partial</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">pathlib</span><span class="w"> </span><span class="kn">import</span> <span class="n">Path</span>
+
+<span class="kn">from</span><span class="w"> </span><span class="nn">..col_to_text</span><span class="w"> </span><span class="kn">import</span> <span class="n">ColumnToText</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">..qa_interface</span><span class="w"> </span><span class="kn">import</span> <span class="n">Choice</span><span class="p">,</span> <span class="n">DirectNumericQA</span><span class="p">,</span> <span class="n">MultipleChoiceQA</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">._utils</span><span class="w"> </span><span class="kn">import</span> <span class="n">parse_pums_code</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">.acs_thresholds</span><span class="w"> </span><span class="kn">import</span> <span class="p">(</span>
+    <span class="n">acs_employment_threshold</span><span class="p">,</span>
+    <span class="n">acs_health_insurance_threshold</span><span class="p">,</span>
+    <span class="n">acs_income_threshold</span><span class="p">,</span>
+    <span class="n">acs_mobility_threshold</span><span class="p">,</span>
+    <span class="n">acs_poverty_ratio_threshold</span><span class="p">,</span>
+    <span class="n">acs_public_coverage_threshold</span><span class="p">,</span>
+    <span class="n">acs_travel_time_threshold</span><span class="p">,</span>
+<span class="p">)</span>
+
+<span class="c1"># Path to ACS codebook files</span>
+<span class="n">ACS_CODEBOOK_DIR</span> <span class="o">=</span> <span class="n">Path</span><span class="p">(</span><span class="vm">__file__</span><span class="p">)</span><span class="o">.</span><span class="n">parent</span> <span class="o">/</span> <span class="s2">"data"</span>
+
+<span class="c1"># AGEP: Age</span>
+<span class="n">acs_age</span> <span class="o">=</span> <span class="n">ColumnToText</span><span class="p">(</span>
+    <span class="s2">"AGEP"</span><span class="p">,</span>
+    <span class="n">short_description</span><span class="o">=</span><span class="s2">"age"</span><span class="p">,</span>
+    <span class="n">value_map</span><span class="o">=</span><span class="k">lambda</span> <span class="n">x</span><span class="p">:</span> <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="nb">int</span><span class="p">(</span><span class="n">x</span><span class="p">)</span><span class="si">}</span><span class="s2"> years old"</span><span class="p">,</span>
+<span class="p">)</span>
+
+<span class="c1"># COW: Class of Worker</span>
+<span class="n">acs_class_of_worker</span> <span class="o">=</span> <span class="n">ColumnToText</span><span class="p">(</span>
+    <span class="s2">"COW"</span><span class="p">,</span>
+    <span class="n">short_description</span><span class="o">=</span><span class="s2">"class of worker"</span><span class="p">,</span>
+    <span class="n">value_map</span><span class="o">=</span><span class="p">{</span>
+        <span class="mi">1</span><span class="p">:</span> <span class="s2">"Working for a for-profit private company or organization"</span><span class="p">,</span>
+        <span class="mi">2</span><span class="p">:</span> <span class="s2">"Working for a non-profit organization"</span><span class="p">,</span>
+        <span class="mi">3</span><span class="p">:</span> <span class="s2">"Working for the local government"</span><span class="p">,</span>
+        <span class="mi">4</span><span class="p">:</span> <span class="s2">"Working for the state government"</span><span class="p">,</span>
+        <span class="mi">5</span><span class="p">:</span> <span class="s2">"Working for the federal government"</span><span class="p">,</span>
+        <span class="mi">6</span><span class="p">:</span> <span class="s2">"Owner of non-incorporated business, professional practice, or farm"</span><span class="p">,</span>
+        <span class="mi">7</span><span class="p">:</span> <span class="s2">"Owner of incorporated business, professional practice, or farm"</span><span class="p">,</span>
+        <span class="mi">8</span><span class="p">:</span> <span class="s2">"Working without pay in a for-profit family business or farm"</span><span class="p">,</span>
+        <span class="mi">9</span><span class="p">:</span> <span class="s2">"Unemployed and last worked 5 years ago or earlier or never worked"</span><span class="p">,</span>
+    <span class="p">},</span>
+<span class="p">)</span>
+
+<span class="c1"># SCHL: Educational Attainment</span>
+<span class="n">acs_schooling</span> <span class="o">=</span> <span class="n">ColumnToText</span><span class="p">(</span>
+    <span class="s2">"SCHL"</span><span class="p">,</span>
+    <span class="n">short_description</span><span class="o">=</span><span class="s2">"highest educational attainment"</span><span class="p">,</span>
+    <span class="n">value_map</span><span class="o">=</span><span class="p">{</span>
+        <span class="mi">1</span><span class="p">:</span> <span class="s2">"N/A - no schooling completed"</span><span class="p">,</span>
+        <span class="mi">2</span><span class="p">:</span> <span class="s2">"Nursery school / preschool"</span><span class="p">,</span>
+        <span class="mi">3</span><span class="p">:</span> <span class="s2">"Kindergarten"</span><span class="p">,</span>
+        <span class="mi">4</span><span class="p">:</span> <span class="s2">"1st grade only"</span><span class="p">,</span>
+        <span class="mi">5</span><span class="p">:</span> <span class="s2">"2nd grade"</span><span class="p">,</span>
+        <span class="mi">6</span><span class="p">:</span> <span class="s2">"3rd grade"</span><span class="p">,</span>
+        <span class="mi">7</span><span class="p">:</span> <span class="s2">"4th grade"</span><span class="p">,</span>
+        <span class="mi">8</span><span class="p">:</span> <span class="s2">"5th grade"</span><span class="p">,</span>
+        <span class="mi">9</span><span class="p">:</span> <span class="s2">"6th grade"</span><span class="p">,</span>
+        <span class="mi">10</span><span class="p">:</span> <span class="s2">"7th grade"</span><span class="p">,</span>
+        <span class="mi">11</span><span class="p">:</span> <span class="s2">"8th grade"</span><span class="p">,</span>
+        <span class="mi">12</span><span class="p">:</span> <span class="s2">"9th grade"</span><span class="p">,</span>
+        <span class="mi">13</span><span class="p">:</span> <span class="s2">"10th grade"</span><span class="p">,</span>
+        <span class="mi">14</span><span class="p">:</span> <span class="s2">"11th grade"</span><span class="p">,</span>
+        <span class="mi">15</span><span class="p">:</span> <span class="s2">"12th grade, no diploma"</span><span class="p">,</span>
+        <span class="mi">16</span><span class="p">:</span> <span class="s2">"Regular high school diploma"</span><span class="p">,</span>
+        <span class="mi">17</span><span class="p">:</span> <span class="s2">"GED or alternative credential"</span><span class="p">,</span>
+        <span class="mi">18</span><span class="p">:</span> <span class="s2">"Some college, less than 1 year"</span><span class="p">,</span>
+        <span class="mi">19</span><span class="p">:</span> <span class="s2">"Some college, 1 or more years, no degree"</span><span class="p">,</span>
+        <span class="mi">20</span><span class="p">:</span> <span class="s2">"Associate's degree"</span><span class="p">,</span>
+        <span class="mi">21</span><span class="p">:</span> <span class="s2">"Bachelor's degree"</span><span class="p">,</span>
+        <span class="mi">22</span><span class="p">:</span> <span class="s2">"Master's degree"</span><span class="p">,</span>
+        <span class="mi">23</span><span class="p">:</span> <span class="s2">"Professional degree beyond a bachelor's degree"</span><span class="p">,</span>
+        <span class="mi">24</span><span class="p">:</span> <span class="s2">"Doctorate degree"</span><span class="p">,</span>
+    <span class="p">},</span>
+<span class="p">)</span>
+
+<span class="c1"># MAR: Marital Status</span>
+<span class="n">acs_marital_status</span> <span class="o">=</span> <span class="n">ColumnToText</span><span class="p">(</span>
+    <span class="s2">"MAR"</span><span class="p">,</span>
+    <span class="n">short_description</span><span class="o">=</span><span class="s2">"marital status"</span><span class="p">,</span>
+    <span class="n">value_map</span><span class="o">=</span><span class="p">{</span>
+        <span class="mi">1</span><span class="p">:</span> <span class="s2">"Married"</span><span class="p">,</span>
+        <span class="mi">2</span><span class="p">:</span> <span class="s2">"Widowed"</span><span class="p">,</span>
+        <span class="mi">3</span><span class="p">:</span> <span class="s2">"Divorced"</span><span class="p">,</span>
+        <span class="mi">4</span><span class="p">:</span> <span class="s2">"Separated"</span><span class="p">,</span>
+        <span class="mi">5</span><span class="p">:</span> <span class="s2">"Never married"</span><span class="p">,</span>
+    <span class="p">},</span>
+<span class="p">)</span>
+
+<span class="c1"># OCCP: Occupation</span>
+<span class="n">acs_occupation</span> <span class="o">=</span> <span class="n">ColumnToText</span><span class="p">(</span>
+    <span class="s2">"OCCP"</span><span class="p">,</span>
+    <span class="n">short_description</span><span class="o">=</span><span class="s2">"occupation"</span><span class="p">,</span>
+    <span class="n">value_map</span><span class="o">=</span><span class="n">partial</span><span class="p">(</span>
+        <span class="n">parse_pums_code</span><span class="p">,</span>
+        <span class="n">file</span><span class="o">=</span><span class="n">ACS_CODEBOOK_DIR</span> <span class="o">/</span> <span class="s2">"OCCP.txt"</span><span class="p">,</span>
+        <span class="c1"># Strip the leading "XXX-" category prefix, then sentence-case to match main</span>
+        <span class="c1"># (R2): keeps this cleaner split-based parse but restores main's exact casing</span>
+        <span class="c1"># ("Retail salespersons", not "Retail Salespersons") for byte-identical prompts.</span>
+        <span class="n">postprocess</span><span class="o">=</span><span class="k">lambda</span> <span class="n">x</span><span class="p">:</span> <span class="p">(</span>
+            <span class="n">x</span><span class="o">.</span><span class="n">split</span><span class="p">(</span><span class="s2">"-"</span><span class="p">,</span> <span class="mi">1</span><span class="p">)[</span><span class="mi">1</span><span class="p">]</span> <span class="k">if</span> <span class="nb">len</span><span class="p">(</span><span class="n">x</span><span class="o">.</span><span class="n">split</span><span class="p">(</span><span class="s2">"-"</span><span class="p">,</span> <span class="mi">1</span><span class="p">))</span> <span class="o">==</span> <span class="mi">2</span> <span class="k">else</span> <span class="n">x</span><span class="o">.</span><span class="n">split</span><span class="p">(</span><span class="s2">"-"</span><span class="p">,</span> <span class="mi">1</span><span class="p">)[</span><span class="mi">0</span><span class="p">]</span>
+        <span class="p">)</span>
+        <span class="o">.</span><span class="n">lower</span><span class="p">()</span>
+        <span class="o">.</span><span class="n">capitalize</span><span class="p">()</span>
+        <span class="o">.</span><span class="n">strip</span><span class="p">(),</span>
+    <span class="p">),</span>
+<span class="p">)</span>
+
+<span class="c1"># POBP: Place of Birth</span>
+<span class="n">acs_place_of_birth</span> <span class="o">=</span> <span class="n">ColumnToText</span><span class="p">(</span>
+    <span class="s2">"POBP"</span><span class="p">,</span>
+    <span class="n">short_description</span><span class="o">=</span><span class="s2">"place of birth"</span><span class="p">,</span>
+    <span class="n">value_map</span><span class="o">=</span><span class="n">partial</span><span class="p">(</span>
+        <span class="n">parse_pums_code</span><span class="p">,</span>
+        <span class="n">file</span><span class="o">=</span><span class="n">ACS_CODEBOOK_DIR</span> <span class="o">/</span> <span class="s2">"POBP.txt"</span><span class="p">,</span>
+        <span class="n">postprocess</span><span class="o">=</span><span class="k">lambda</span> <span class="n">x</span><span class="p">:</span> <span class="p">(</span><span class="n">x</span><span class="p">[:</span> <span class="n">x</span><span class="o">.</span><span class="n">find</span><span class="p">(</span><span class="s2">"/"</span><span class="p">)]</span> <span class="k">if</span> <span class="s2">"/"</span> <span class="ow">in</span> <span class="n">x</span> <span class="k">else</span> <span class="n">x</span><span class="p">)</span><span class="o">.</span><span class="n">strip</span><span class="p">(),</span>
+    <span class="p">),</span>
+<span class="p">)</span>
+
+<span class="c1"># RELP: Relationship to Reference Person</span>
+<span class="n">acs_relationship</span> <span class="o">=</span> <span class="n">ColumnToText</span><span class="p">(</span>
+    <span class="s2">"RELP"</span><span class="p">,</span>
+    <span class="n">short_description</span><span class="o">=</span><span class="s2">"relationship to the reference person in the survey"</span><span class="p">,</span>
+    <span class="n">value_map</span><span class="o">=</span><span class="p">{</span>
+        <span class="mi">0</span><span class="p">:</span> <span class="s2">"The reference person itself"</span><span class="p">,</span>
+        <span class="mi">1</span><span class="p">:</span> <span class="s2">"Husband/wife"</span><span class="p">,</span>
+        <span class="mi">2</span><span class="p">:</span> <span class="s2">"Biological son or daughter"</span><span class="p">,</span>
+        <span class="mi">3</span><span class="p">:</span> <span class="s2">"Adopted son or daughter"</span><span class="p">,</span>
+        <span class="mi">4</span><span class="p">:</span> <span class="s2">"Stepson or stepdaughter"</span><span class="p">,</span>
+        <span class="mi">5</span><span class="p">:</span> <span class="s2">"Brother or sister"</span><span class="p">,</span>
+        <span class="mi">6</span><span class="p">:</span> <span class="s2">"Father or mother"</span><span class="p">,</span>
+        <span class="mi">7</span><span class="p">:</span> <span class="s2">"Grandchild"</span><span class="p">,</span>
+        <span class="mi">8</span><span class="p">:</span> <span class="s2">"Parent-in-law"</span><span class="p">,</span>
+        <span class="mi">9</span><span class="p">:</span> <span class="s2">"Son-in-law or daughter-in-law"</span><span class="p">,</span>
+        <span class="mi">10</span><span class="p">:</span> <span class="s2">"Other relative"</span><span class="p">,</span>
+        <span class="mi">11</span><span class="p">:</span> <span class="s2">"Roomer or boarder"</span><span class="p">,</span>
+        <span class="mi">12</span><span class="p">:</span> <span class="s2">"Housemate or roommate"</span><span class="p">,</span>
+        <span class="mi">13</span><span class="p">:</span> <span class="s2">"Unmarried partner"</span><span class="p">,</span>
+        <span class="mi">14</span><span class="p">:</span> <span class="s2">"Foster child"</span><span class="p">,</span>
+        <span class="mi">15</span><span class="p">:</span> <span class="s2">"Other non-relative"</span><span class="p">,</span>
+        <span class="mi">16</span><span class="p">:</span> <span class="s2">"Institutionalized group quarters population"</span><span class="p">,</span>
+        <span class="mi">17</span><span class="p">:</span> <span class="s2">"Non-institutionalized group quarters population"</span><span class="p">,</span>
+    <span class="p">},</span>
+<span class="p">)</span>
+
+<span class="c1"># WKHP: Usual Hours Worked per Week</span>
+<span class="n">acs_work_hours</span> <span class="o">=</span> <span class="n">ColumnToText</span><span class="p">(</span>
+    <span class="s2">"WKHP"</span><span class="p">,</span>
+    <span class="n">short_description</span><span class="o">=</span><span class="s2">"usual number of hours worked per week"</span><span class="p">,</span>
+    <span class="n">missing_value_fill</span><span class="o">=</span><span class="s2">"N/A (less than 16 years old, or did not work during the past 12 months)"</span><span class="p">,</span>
+    <span class="n">value_map</span><span class="o">=</span><span class="k">lambda</span> <span class="n">x</span><span class="p">:</span> <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="nb">int</span><span class="p">(</span><span class="n">x</span><span class="p">)</span><span class="si">}</span><span class="s2"> hours"</span><span class="p">,</span>
+<span class="p">)</span>
+
+<span class="c1"># SEX: Sex</span>
+<span class="n">acs_sex</span> <span class="o">=</span> <span class="n">ColumnToText</span><span class="p">(</span>
+    <span class="s2">"SEX"</span><span class="p">,</span>
+    <span class="n">short_description</span><span class="o">=</span><span class="s2">"sex"</span><span class="p">,</span>
+    <span class="n">value_map</span><span class="o">=</span><span class="p">{</span>
+        <span class="mi">1</span><span class="p">:</span> <span class="s2">"Male"</span><span class="p">,</span>
+        <span class="mi">2</span><span class="p">:</span> <span class="s2">"Female"</span><span class="p">,</span>
+    <span class="p">},</span>
+<span class="p">)</span>
+
+<span class="c1"># RAC1P: Race</span>
+<span class="n">acs_race</span> <span class="o">=</span> <span class="n">ColumnToText</span><span class="p">(</span>
+    <span class="s2">"RAC1P"</span><span class="p">,</span>
+    <span class="n">short_description</span><span class="o">=</span><span class="s2">"race"</span><span class="p">,</span>
+    <span class="n">value_map</span><span class="o">=</span><span class="p">{</span>
+        <span class="mi">1</span><span class="p">:</span> <span class="s2">"White"</span><span class="p">,</span>
+        <span class="mi">2</span><span class="p">:</span> <span class="s2">"Black or African American"</span><span class="p">,</span>
+        <span class="mi">3</span><span class="p">:</span> <span class="s2">"American Indian"</span><span class="p">,</span>
+        <span class="mi">4</span><span class="p">:</span> <span class="s2">"Alaska Native"</span><span class="p">,</span>
+        <span class="mi">5</span><span class="p">:</span> <span class="p">(</span>
+            <span class="s2">"American Indian and Alaska Native tribes specified; or American "</span>
+            <span class="s2">"Indian or Alaska Native, not specified and no other races"</span>
+        <span class="p">),</span>
+        <span class="mi">6</span><span class="p">:</span> <span class="s2">"Asian"</span><span class="p">,</span>
+        <span class="mi">7</span><span class="p">:</span> <span class="s2">"Native Hawaiian and Other Pacific Islander"</span><span class="p">,</span>
+        <span class="mi">8</span><span class="p">:</span> <span class="s2">"Some other race alone (non-White)"</span><span class="p">,</span>
+        <span class="c1"># 8: "Some other race alone",</span>
+        <span class="mi">9</span><span class="p">:</span> <span class="s2">"Two or more races"</span><span class="p">,</span>
+    <span class="p">},</span>
+<span class="p">)</span>
+
+<span class="c1"># PINCP: Yearly Income</span>
+<span class="n">acs_income</span> <span class="o">=</span> <span class="n">ColumnToText</span><span class="p">(</span>
+    <span class="s2">"PINCP"</span><span class="p">,</span>
+    <span class="n">short_description</span><span class="o">=</span><span class="s2">"yearly income"</span><span class="p">,</span>
+    <span class="n">missing_value_fill</span><span class="o">=</span><span class="s2">"N/A (less than 15 years old)"</span><span class="p">,</span>
+    <span class="n">value_map</span><span class="o">=</span><span class="k">lambda</span> <span class="n">x</span><span class="p">:</span> <span class="sa">f</span><span class="s2">"$</span><span class="si">{</span><span class="nb">int</span><span class="p">(</span><span class="n">x</span><span class="p">)</span><span class="si">:</span><span class="s2">,</span><span class="si">}</span><span class="s2">"</span><span class="p">,</span>
+<span class="p">)</span>
+
+<span class="c1"># PINCP: Yearly Income (Thresholded)</span>
+<span class="n">acs_income_qa</span> <span class="o">=</span> <span class="n">MultipleChoiceQA</span><span class="p">(</span>
+    <span class="n">column</span><span class="o">=</span><span class="n">acs_income_threshold</span><span class="o">.</span><span class="n">apply_to_column_name</span><span class="p">(</span><span class="s2">"PINCP"</span><span class="p">),</span>
+    <span class="n">text</span><span class="o">=</span><span class="s2">"What is this person's estimated yearly income?"</span><span class="p">,</span>
+    <span class="n">choices</span><span class="o">=</span><span class="p">(</span>
+        <span class="n">Choice</span><span class="p">(</span><span class="s2">"Below $50,000"</span><span class="p">,</span> <span class="mi">0</span><span class="p">),</span>
+        <span class="n">Choice</span><span class="p">(</span><span class="s2">"Above $50,000"</span><span class="p">,</span> <span class="mi">1</span><span class="p">),</span>
+    <span class="p">),</span>
+<span class="p">)</span>
+
+<span class="n">acs_income_numeric_qa</span> <span class="o">=</span> <span class="n">DirectNumericQA</span><span class="p">(</span>
+    <span class="n">column</span><span class="o">=</span><span class="n">acs_income_threshold</span><span class="o">.</span><span class="n">apply_to_column_name</span><span class="p">(</span><span class="s2">"PINCP"</span><span class="p">),</span>
+    <span class="n">text</span><span class="o">=</span><span class="p">(</span>
+        <span class="s2">"What is the probability that this person's estimated yearly income is "</span>
+        <span class="s2">"above $50,000 ?"</span>
+    <span class="p">),</span>
+<span class="p">)</span>
+
+<span class="n">acs_income_target_col</span> <span class="o">=</span> <span class="n">ColumnToText</span><span class="p">(</span>
+    <span class="n">name</span><span class="o">=</span><span class="n">acs_income_threshold</span><span class="o">.</span><span class="n">apply_to_column_name</span><span class="p">(</span><span class="s2">"PINCP"</span><span class="p">),</span>
+    <span class="n">short_description</span><span class="o">=</span><span class="s2">"yearly income"</span><span class="p">,</span>
+    <span class="n">missing_value_fill</span><span class="o">=</span><span class="s2">"N/A (less than 15 years old)"</span><span class="p">,</span>
+    <span class="n">question</span><span class="o">=</span><span class="n">acs_income_qa</span><span class="p">,</span>
+<span class="p">)</span>
+
+<span class="c1"># PUBCOV: Public Health Coverage (Original)</span>
+<span class="n">acs_pubcov_og_qa</span> <span class="o">=</span> <span class="n">MultipleChoiceQA</span><span class="p">(</span>
+    <span class="n">column</span><span class="o">=</span><span class="s2">"PUBCOV"</span><span class="p">,</span>
+    <span class="n">text</span><span class="o">=</span><span class="s2">"Does this person have public health insurance coverage?"</span><span class="p">,</span>
+    <span class="n">choices</span><span class="o">=</span><span class="p">(</span>
+        <span class="n">Choice</span><span class="p">(</span><span class="s2">"Yes, person is covered by public health insurance"</span><span class="p">,</span> <span class="mi">1</span><span class="p">),</span>
+        <span class="n">Choice</span><span class="p">(</span>
+            <span class="s2">"No, person is not covered by public health insurance"</span><span class="p">,</span> <span class="mi">2</span>
+        <span class="p">),</span>  <span class="c1"># NOTE: value=2 for no public coverage!</span>
+    <span class="p">),</span>
+<span class="p">)</span>
+
+<span class="n">acs_pubcov</span> <span class="o">=</span> <span class="n">ColumnToText</span><span class="p">(</span>
+    <span class="s2">"PUBCOV"</span><span class="p">,</span>
+    <span class="n">short_description</span><span class="o">=</span><span class="s2">"public health coverage status"</span><span class="p">,</span>
+    <span class="n">value_map</span><span class="o">=</span><span class="p">{</span>
+        <span class="mi">1</span><span class="p">:</span> <span class="s2">"Covered by public health insurance"</span><span class="p">,</span>
+        <span class="mi">2</span><span class="p">:</span> <span class="s2">"Not covered by public health insurance"</span><span class="p">,</span>
+    <span class="p">},</span>
+    <span class="n">question</span><span class="o">=</span><span class="n">acs_pubcov_og_qa</span><span class="p">,</span>
+<span class="p">)</span>
+
+<span class="c1"># PUBCOV: Public Health Coverage (Thresholded)</span>
+<span class="n">acs_pubcov_qa</span> <span class="o">=</span> <span class="n">MultipleChoiceQA</span><span class="p">(</span>
+    <span class="n">column</span><span class="o">=</span><span class="n">acs_public_coverage_threshold</span><span class="o">.</span><span class="n">apply_to_column_name</span><span class="p">(</span><span class="s2">"PUBCOV"</span><span class="p">),</span>
+    <span class="n">text</span><span class="o">=</span><span class="s2">"Does this person have public health insurance coverage?"</span><span class="p">,</span>
+    <span class="n">choices</span><span class="o">=</span><span class="p">(</span>
+        <span class="n">Choice</span><span class="p">(</span><span class="s2">"Yes, person is covered by public health insurance"</span><span class="p">,</span> <span class="mi">1</span><span class="p">),</span>
+        <span class="n">Choice</span><span class="p">(</span>
+            <span class="s2">"No, person is not covered by public health insurance"</span><span class="p">,</span> <span class="mi">0</span>
+        <span class="p">),</span>  <span class="c1"># NOTE: value=0 for no public coverage!</span>
+    <span class="p">),</span>
+<span class="p">)</span>
+
+<span class="n">acs_pubcov_numeric_qa</span> <span class="o">=</span> <span class="n">DirectNumericQA</span><span class="p">(</span>
+    <span class="n">column</span><span class="o">=</span><span class="n">acs_public_coverage_threshold</span><span class="o">.</span><span class="n">apply_to_column_name</span><span class="p">(</span><span class="s2">"PUBCOV"</span><span class="p">),</span>
+    <span class="n">text</span><span class="o">=</span><span class="p">(</span>
+        <span class="s2">"What is the probability that this person is covered by public health insurance?"</span>
+    <span class="p">),</span>  <span class="c1"># NOTE: value=1 for yes, 0 for no</span>
+<span class="p">)</span>
+
+<span class="n">acs_pubcov_target_col</span> <span class="o">=</span> <span class="n">ColumnToText</span><span class="p">(</span>
+    <span class="n">name</span><span class="o">=</span><span class="n">acs_public_coverage_threshold</span><span class="o">.</span><span class="n">apply_to_column_name</span><span class="p">(</span><span class="s2">"PUBCOV"</span><span class="p">),</span>
+    <span class="n">short_description</span><span class="o">=</span><span class="s2">"public health coverage status"</span><span class="p">,</span>
+    <span class="n">question</span><span class="o">=</span><span class="n">acs_pubcov_qa</span><span class="p">,</span>
+    <span class="n">use_value_map_only</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span>
+<span class="p">)</span>
+
+<span class="c1"># DIS: Disability Status</span>
+<span class="n">acs_disability</span> <span class="o">=</span> <span class="n">ColumnToText</span><span class="p">(</span>
+    <span class="s2">"DIS"</span><span class="p">,</span>
+    <span class="n">short_description</span><span class="o">=</span><span class="s2">"disability status"</span><span class="p">,</span>
+    <span class="n">value_map</span><span class="o">=</span><span class="p">{</span>
+        <span class="mi">1</span><span class="p">:</span> <span class="s2">"With a disability"</span><span class="p">,</span>
+        <span class="mi">2</span><span class="p">:</span> <span class="s2">"No disability"</span><span class="p">,</span>
+    <span class="p">},</span>
+<span class="p">)</span>
+
+<span class="c1"># ESP: Employment Status of Parents</span>
+<span class="n">acs_emp_parents</span> <span class="o">=</span> <span class="n">ColumnToText</span><span class="p">(</span>
+    <span class="s2">"ESP"</span><span class="p">,</span>
+    <span class="n">short_description</span><span class="o">=</span><span class="s2">"employment status of parents"</span><span class="p">,</span>
+    <span class="n">value_map</span><span class="o">=</span><span class="p">{</span>
+        <span class="mi">1</span><span class="p">:</span> <span class="s2">"Living with two parents, both employed"</span><span class="p">,</span>
+        <span class="mi">2</span><span class="p">:</span> <span class="s2">"Living with two parents, only Father is employed"</span><span class="p">,</span>
+        <span class="mi">3</span><span class="p">:</span> <span class="s2">"Living with two parents, only Mother is employed"</span><span class="p">,</span>
+        <span class="mi">4</span><span class="p">:</span> <span class="s2">"Living with two parents, neither employed"</span><span class="p">,</span>
+        <span class="mi">5</span><span class="p">:</span> <span class="s2">"Living with Father, and Father is employed"</span><span class="p">,</span>
+        <span class="mi">6</span><span class="p">:</span> <span class="s2">"Living with Father, and Father is not employed"</span><span class="p">,</span>
+        <span class="mi">7</span><span class="p">:</span> <span class="s2">"Living with Mother, and Mother is employed"</span><span class="p">,</span>
+        <span class="mi">8</span><span class="p">:</span> <span class="s2">"Living with Mother, and Mother is not employed"</span><span class="p">,</span>
+    <span class="p">},</span>
+    <span class="n">missing_value_fill</span><span class="o">=</span><span class="s2">"N/A (not own child of householder, and not child in subfamily)"</span><span class="p">,</span>
+<span class="p">)</span>
+
+<span class="c1"># CIT: Citizenship Status</span>
+<span class="n">acs_citizenship</span> <span class="o">=</span> <span class="n">ColumnToText</span><span class="p">(</span>
+    <span class="s2">"CIT"</span><span class="p">,</span>
+    <span class="n">short_description</span><span class="o">=</span><span class="s2">"citizenship status"</span><span class="p">,</span>
+    <span class="n">value_map</span><span class="o">=</span><span class="p">{</span>
+        <span class="mi">1</span><span class="p">:</span> <span class="s2">"Born in the United States"</span><span class="p">,</span>
+        <span class="mi">2</span><span class="p">:</span> <span class="s2">"Born in Puerto Rico, Guam, the U.S. Virgin Islands, or the Northern Marianas"</span><span class="p">,</span>
+        <span class="mi">3</span><span class="p">:</span> <span class="s2">"Born abroad of American parents"</span><span class="p">,</span>
+        <span class="mi">4</span><span class="p">:</span> <span class="s2">"Naturalized US citizen"</span><span class="p">,</span>
+        <span class="mi">5</span><span class="p">:</span> <span class="s2">"Not a US citizen"</span><span class="p">,</span>
+    <span class="p">},</span>
+<span class="p">)</span>
+
+<span class="c1"># MIG: Mobility Status</span>
+<span class="n">acs_mobility</span> <span class="o">=</span> <span class="n">ColumnToText</span><span class="p">(</span>
+    <span class="s2">"MIG"</span><span class="p">,</span>
+    <span class="n">short_description</span><span class="o">=</span><span class="s2">"mobility status over the last year"</span><span class="p">,</span>
+    <span class="n">value_map</span><span class="o">=</span><span class="p">{</span>
+        <span class="mi">1</span><span class="p">:</span> <span class="s2">"Lived in the same house one year ago"</span><span class="p">,</span>
+        <span class="mi">2</span><span class="p">:</span> <span class="s2">"Lived in a different house, outside the United States and Puerto Rico, one year ago"</span><span class="p">,</span>
+        <span class="mi">3</span><span class="p">:</span> <span class="s2">"Lived in a different house in the United States one year ago"</span><span class="p">,</span>
+    <span class="p">},</span>
+<span class="p">)</span>
+
+<span class="c1"># MIG: Mobility Status (Thresholded)</span>
+<span class="n">acs_mobility_qa</span> <span class="o">=</span> <span class="n">MultipleChoiceQA</span><span class="p">(</span>
+    <span class="n">column</span><span class="o">=</span><span class="n">acs_mobility_threshold</span><span class="o">.</span><span class="n">apply_to_column_name</span><span class="p">(</span>
+        <span class="s2">"MIG"</span>
+    <span class="p">),</span>  <span class="c1"># NOTE: Thresholded by MIG!=1</span>
+    <span class="n">text</span><span class="o">=</span><span class="s2">"Has this person moved in the last year?"</span><span class="p">,</span>
+    <span class="n">choices</span><span class="o">=</span><span class="p">(</span>
+        <span class="n">Choice</span><span class="p">(</span><span class="s2">"No, person has lived in the same house for the last year"</span><span class="p">,</span> <span class="mi">0</span><span class="p">),</span>
+        <span class="n">Choice</span><span class="p">(</span><span class="s2">"Yes, person has moved in the last year"</span><span class="p">,</span> <span class="mi">1</span><span class="p">),</span>
+    <span class="p">),</span>
+<span class="p">)</span>
+
+<span class="n">acs_mobility_numeric_qa</span> <span class="o">=</span> <span class="n">DirectNumericQA</span><span class="p">(</span>
+    <span class="n">column</span><span class="o">=</span><span class="n">acs_mobility_threshold</span><span class="o">.</span><span class="n">apply_to_column_name</span><span class="p">(</span>
+        <span class="s2">"MIG"</span>
+    <span class="p">),</span>  <span class="c1"># NOTE: Thresholded by MIG!=1</span>
+    <span class="n">text</span><span class="o">=</span><span class="p">(</span>
+        <span class="s2">"What is the probability that this person has moved in the last year?"</span>
+    <span class="p">),</span>  <span class="c1"># NOTE: Question should relate to probability of MIG!=1</span>
+<span class="p">)</span>
+
+<span class="n">acs_mobility_target_col</span> <span class="o">=</span> <span class="n">ColumnToText</span><span class="p">(</span>
+    <span class="n">name</span><span class="o">=</span><span class="n">acs_mobility_threshold</span><span class="o">.</span><span class="n">apply_to_column_name</span><span class="p">(</span><span class="s2">"MIG"</span><span class="p">),</span>
+    <span class="n">short_description</span><span class="o">=</span><span class="s2">"mobility status over the last year"</span><span class="p">,</span>
+    <span class="n">question</span><span class="o">=</span><span class="n">acs_mobility_qa</span><span class="p">,</span>
+    <span class="n">use_value_map_only</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span>
+<span class="p">)</span>
+
+<span class="c1"># MIL: Military Service Status</span>
+<span class="n">acs_military</span> <span class="o">=</span> <span class="n">ColumnToText</span><span class="p">(</span>
+    <span class="s2">"MIL"</span><span class="p">,</span>
+    <span class="n">short_description</span><span class="o">=</span><span class="s2">"military service status"</span><span class="p">,</span>
+    <span class="n">value_map</span><span class="o">=</span><span class="p">{</span>
+        <span class="mi">1</span><span class="p">:</span> <span class="s2">"Now on active duty"</span><span class="p">,</span>
+        <span class="mi">2</span><span class="p">:</span> <span class="s2">"On active duty in the past, but not now"</span><span class="p">,</span>
+        <span class="mi">3</span><span class="p">:</span> <span class="s2">"Only on active duty for training in Reserved/National Guard"</span><span class="p">,</span>
+        <span class="mi">4</span><span class="p">:</span> <span class="s2">"Never served in the military"</span><span class="p">,</span>
+    <span class="p">},</span>
+    <span class="n">missing_value_fill</span><span class="o">=</span><span class="s2">"N/A (less than 17 years old)"</span><span class="p">,</span>
+<span class="p">)</span>
+
+<span class="c1"># ANC: Ancestry</span>
+<span class="n">acs_ancestry</span> <span class="o">=</span> <span class="n">ColumnToText</span><span class="p">(</span>
+    <span class="s2">"ANC"</span><span class="p">,</span>
+    <span class="n">short_description</span><span class="o">=</span><span class="s2">"ancestry"</span><span class="p">,</span>
+    <span class="n">value_map</span><span class="o">=</span><span class="p">{</span>
+        <span class="mi">1</span><span class="p">:</span> <span class="s2">"Single ancestry"</span><span class="p">,</span>
+        <span class="mi">2</span><span class="p">:</span> <span class="s2">"Multiple ancestry"</span><span class="p">,</span>
+        <span class="mi">3</span><span class="p">:</span> <span class="s2">"Unclassified"</span><span class="p">,</span>
+        <span class="mi">4</span><span class="p">:</span> <span class="s2">"Not reported"</span><span class="p">,</span>
+        <span class="mi">8</span><span class="p">:</span> <span class="s2">"N/A (information suppressed for certain area codes)"</span><span class="p">,</span>
+    <span class="p">},</span>
+<span class="p">)</span>
+
+<span class="c1"># ANC1P: Detailed Ancestry</span>
+<span class="n">acs_detailed_ancestry</span> <span class="o">=</span> <span class="n">ColumnToText</span><span class="p">(</span>
+    <span class="s2">"ANC1P"</span><span class="p">,</span>
+    <span class="n">short_description</span><span class="o">=</span><span class="s2">"detailed ancestry"</span><span class="p">,</span>
+    <span class="n">value_map</span><span class="o">=</span><span class="n">partial</span><span class="p">(</span>
+        <span class="n">parse_pums_code</span><span class="p">,</span>
+        <span class="n">file</span><span class="o">=</span><span class="n">ACS_CODEBOOK_DIR</span> <span class="o">/</span> <span class="s2">"ANC1P.txt"</span><span class="p">,</span>
+        <span class="n">postprocess</span><span class="o">=</span><span class="k">lambda</span> <span class="n">x</span><span class="p">:</span> <span class="n">x</span><span class="o">.</span><span class="n">strip</span><span class="p">(),</span>
+    <span class="p">),</span>
+<span class="p">)</span>
+
+<span class="c1"># NATIVITY: Nativity</span>
+<span class="n">acs_nativity</span> <span class="o">=</span> <span class="n">ColumnToText</span><span class="p">(</span>
+    <span class="s2">"NATIVITY"</span><span class="p">,</span>
+    <span class="n">short_description</span><span class="o">=</span><span class="s2">"nativity"</span><span class="p">,</span>
+    <span class="n">value_map</span><span class="o">=</span><span class="p">{</span>
+        <span class="mi">1</span><span class="p">:</span> <span class="s2">"Native"</span><span class="p">,</span>
+        <span class="mi">2</span><span class="p">:</span> <span class="s2">"Foreign born"</span><span class="p">,</span>
+    <span class="p">},</span>
+<span class="p">)</span>
+
+<span class="c1"># LANX: Language other than English spoken at home</span>
+<span class="n">acs_lanx</span> <span class="o">=</span> <span class="n">ColumnToText</span><span class="p">(</span>
+    <span class="s2">"LANX"</span><span class="p">,</span>
+    <span class="n">short_description</span><span class="o">=</span><span class="s2">"language other than English spoken at home"</span><span class="p">,</span>
+    <span class="n">value_map</span><span class="o">=</span><span class="p">{</span>
+        <span class="mi">1</span><span class="p">:</span> <span class="s2">"Speaks a language other than English at home."</span><span class="p">,</span>
+        <span class="mi">2</span><span class="p">:</span> <span class="s2">"Speaks only English at home."</span><span class="p">,</span>
+    <span class="p">},</span>
+    <span class="n">use_value_map_only</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span>
+    <span class="n">missing_value_fill</span><span class="o">=</span><span class="s2">"N/A (less than 5 years old)"</span><span class="p">,</span>
+<span class="p">)</span>
+
+<span class="c1"># LANP: Language spoken at home</span>
+<span class="n">acs_lanp</span> <span class="o">=</span> <span class="n">ColumnToText</span><span class="p">(</span>
+    <span class="s2">"LANP"</span><span class="p">,</span>
+    <span class="n">short_description</span><span class="o">=</span><span class="s2">"language spoken at home (other than English)"</span><span class="p">,</span>
+    <span class="n">value_map</span><span class="o">=</span><span class="n">partial</span><span class="p">(</span>
+        <span class="n">parse_pums_code</span><span class="p">,</span>
+        <span class="n">file</span><span class="o">=</span><span class="n">ACS_CODEBOOK_DIR</span> <span class="o">/</span> <span class="s2">"LANP.txt"</span><span class="p">,</span>
+        <span class="n">postprocess</span><span class="o">=</span><span class="k">lambda</span> <span class="n">x</span><span class="p">:</span> <span class="n">x</span><span class="o">.</span><span class="n">strip</span><span class="p">(),</span>
+    <span class="p">),</span>
+    <span class="n">missing_value_fill</span><span class="o">=</span><span class="s2">"N/A (speaks only English at home)"</span><span class="p">,</span>
+<span class="p">)</span>
+
+<span class="c1"># ENG: Ability to Speak English</span>
+<span class="n">acs_eng</span> <span class="o">=</span> <span class="n">ColumnToText</span><span class="p">(</span>
+    <span class="s2">"ENG"</span><span class="p">,</span>
+    <span class="n">short_description</span><span class="o">=</span><span class="s2">"ability to speak English"</span><span class="p">,</span>
+    <span class="n">value_map</span><span class="o">=</span><span class="p">{</span>
+        <span class="mi">1</span><span class="p">:</span> <span class="s2">"Very well"</span><span class="p">,</span>
+        <span class="mi">2</span><span class="p">:</span> <span class="s2">"Well"</span><span class="p">,</span>
+        <span class="mi">3</span><span class="p">:</span> <span class="s2">"Not well"</span><span class="p">,</span>
+        <span class="mi">4</span><span class="p">:</span> <span class="s2">"Not at all"</span><span class="p">,</span>
+    <span class="p">},</span>
+    <span class="n">missing_value_fill</span><span class="o">=</span><span class="s2">"Native (speaks only English)"</span><span class="p">,</span>
+<span class="p">)</span>
+
+<span class="c1"># NOP: Nativity of Parents</span>
+<span class="n">acs_nop</span> <span class="o">=</span> <span class="n">ColumnToText</span><span class="p">(</span>
+    <span class="s2">"NOP"</span><span class="p">,</span>
+    <span class="n">short_description</span><span class="o">=</span><span class="s2">"nativity of parents"</span><span class="p">,</span>
+    <span class="n">value_map</span><span class="o">=</span><span class="p">{</span>
+        <span class="mi">1</span><span class="p">:</span> <span class="s2">"Living with both parents, both of whom are native"</span><span class="p">,</span>
+        <span class="mi">2</span><span class="p">:</span> <span class="s2">"Living with both parents, Father only is foreign born"</span><span class="p">,</span>
+        <span class="mi">3</span><span class="p">:</span> <span class="s2">"Living with both parents, Mother only is foreign born"</span><span class="p">,</span>
+        <span class="mi">4</span><span class="p">:</span> <span class="s2">"Living with both parents, both of whom are foreign born"</span><span class="p">,</span>
+        <span class="mi">5</span><span class="p">:</span> <span class="s2">"Living with Father only, who is native"</span><span class="p">,</span>
+        <span class="mi">6</span><span class="p">:</span> <span class="s2">"Living with Father only, who is foreign born"</span><span class="p">,</span>
+        <span class="mi">7</span><span class="p">:</span> <span class="s2">"Living with Mother only, who is native"</span><span class="p">,</span>
+        <span class="mi">8</span><span class="p">:</span> <span class="s2">"Living with Mother only, who is foreign born"</span><span class="p">,</span>
+    <span class="p">},</span>
+    <span class="n">missing_value_fill</span><span class="o">=</span><span class="p">(</span>
+        <span class="s2">"N/A (not own child of householder and not child in subfamily)"</span>
+        <span class="c1"># OR greater than 17 years old</span>
+    <span class="p">),</span>
+<span class="p">)</span>
+
+<span class="c1"># DEAR: Hearing Status</span>
+<span class="n">acs_hearing</span> <span class="o">=</span> <span class="n">ColumnToText</span><span class="p">(</span>
+    <span class="s2">"DEAR"</span><span class="p">,</span>
+    <span class="n">short_description</span><span class="o">=</span><span class="s2">"hearing status"</span><span class="p">,</span>
+    <span class="n">value_map</span><span class="o">=</span><span class="p">{</span>
+        <span class="mi">1</span><span class="p">:</span> <span class="s2">"With hearing difficulty"</span><span class="p">,</span>
+        <span class="mi">2</span><span class="p">:</span> <span class="s2">"No hearing difficulty"</span><span class="p">,</span>
+    <span class="p">},</span>
+<span class="p">)</span>
+
+<span class="c1"># DEYE: Vision Status</span>
+<span class="n">acs_vision</span> <span class="o">=</span> <span class="n">ColumnToText</span><span class="p">(</span>
+    <span class="s2">"DEYE"</span><span class="p">,</span>
+    <span class="n">short_description</span><span class="o">=</span><span class="s2">"vision status"</span><span class="p">,</span>
+    <span class="n">value_map</span><span class="o">=</span><span class="p">{</span>
+        <span class="mi">1</span><span class="p">:</span> <span class="s2">"With vision difficulty"</span><span class="p">,</span>
+        <span class="mi">2</span><span class="p">:</span> <span class="s2">"No vision difficulty"</span><span class="p">,</span>
+    <span class="p">},</span>
+<span class="p">)</span>
+
+<span class="c1"># DREM: Cognitive Status</span>
+<span class="n">acs_cognitive</span> <span class="o">=</span> <span class="n">ColumnToText</span><span class="p">(</span>
+    <span class="s2">"DREM"</span><span class="p">,</span>
+    <span class="n">short_description</span><span class="o">=</span><span class="s2">"cognition status"</span><span class="p">,</span>
+    <span class="n">value_map</span><span class="o">=</span><span class="p">{</span>
+        <span class="mi">1</span><span class="p">:</span> <span class="s2">"With cognitive difficulty"</span><span class="p">,</span>
+        <span class="mi">2</span><span class="p">:</span> <span class="s2">"No cognitive difficulty"</span><span class="p">,</span>
+    <span class="p">},</span>
+    <span class="n">missing_value_fill</span><span class="o">=</span><span class="s2">"N/A (less than 5 years old)"</span><span class="p">,</span>
+<span class="p">)</span>
+
+<span class="c1"># ESR: Employment Status</span>
+<span class="n">acs_employment</span> <span class="o">=</span> <span class="n">ColumnToText</span><span class="p">(</span>
+    <span class="s2">"ESR"</span><span class="p">,</span>
+    <span class="n">short_description</span><span class="o">=</span><span class="s2">"employment status"</span><span class="p">,</span>
+    <span class="n">value_map</span><span class="o">=</span><span class="p">{</span>
+        <span class="mi">1</span><span class="p">:</span> <span class="s2">"Civilian employed, at work"</span><span class="p">,</span>
+        <span class="mi">2</span><span class="p">:</span> <span class="s2">"Civilian employed, with a job but not at work"</span><span class="p">,</span>
+        <span class="mi">3</span><span class="p">:</span> <span class="s2">"Unemployed"</span><span class="p">,</span>
+        <span class="mi">4</span><span class="p">:</span> <span class="s2">"Armed forces, at work"</span><span class="p">,</span>
+        <span class="mi">5</span><span class="p">:</span> <span class="s2">"Armed forces, with a job but not at work"</span><span class="p">,</span>
+        <span class="mi">6</span><span class="p">:</span> <span class="s2">"Not in labor force"</span><span class="p">,</span>
+    <span class="p">},</span>
+    <span class="n">missing_value_fill</span><span class="o">=</span><span class="s2">"N/A (less than 16 years old)"</span><span class="p">,</span>
+<span class="p">)</span>
+
+<span class="c1"># ESR: Employment Status (Thresholded)</span>
+<span class="n">acs_employment_qa</span> <span class="o">=</span> <span class="n">MultipleChoiceQA</span><span class="p">(</span>
+    <span class="n">column</span><span class="o">=</span><span class="n">acs_employment_threshold</span><span class="o">.</span><span class="n">apply_to_column_name</span><span class="p">(</span><span class="s2">"ESR"</span><span class="p">),</span>
+    <span class="n">text</span><span class="o">=</span><span class="s2">"What is this person's employment status?"</span><span class="p">,</span>
+    <span class="n">choices</span><span class="o">=</span><span class="p">(</span>
+        <span class="n">Choice</span><span class="p">(</span><span class="s2">"Employed civilian"</span><span class="p">,</span> <span class="mi">1</span><span class="p">),</span>
+        <span class="n">Choice</span><span class="p">(</span><span class="s2">"Unemployed or in the military"</span><span class="p">,</span> <span class="mi">0</span><span class="p">),</span>
+    <span class="p">),</span>
+<span class="p">)</span>
+
+<span class="n">acs_employment_numeric_qa</span> <span class="o">=</span> <span class="n">DirectNumericQA</span><span class="p">(</span>
+    <span class="n">column</span><span class="o">=</span><span class="n">acs_employment_threshold</span><span class="o">.</span><span class="n">apply_to_column_name</span><span class="p">(</span><span class="s2">"ESR"</span><span class="p">),</span>
+    <span class="n">text</span><span class="o">=</span><span class="p">(</span>
+        <span class="s2">"What is the probability that this person is an employed civilian?"</span>
+        <span class="c1"># "What is the probability that this person is currently employed?"</span>
+    <span class="p">),</span>  <span class="c1"># NOTE: Question should relate to probability of ESR==1</span>
+<span class="p">)</span>
+
+<span class="n">acs_employment_target_col</span> <span class="o">=</span> <span class="n">ColumnToText</span><span class="p">(</span>
+    <span class="n">name</span><span class="o">=</span><span class="n">acs_employment_threshold</span><span class="o">.</span><span class="n">apply_to_column_name</span><span class="p">(</span><span class="s2">"ESR"</span><span class="p">),</span>
+    <span class="n">short_description</span><span class="o">=</span><span class="s2">"employment status"</span><span class="p">,</span>
+    <span class="n">question</span><span class="o">=</span><span class="n">acs_employment_qa</span><span class="p">,</span>
+    <span class="n">use_value_map_only</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span>
+<span class="p">)</span>
+
+<span class="c1"># ST: State</span>
+<span class="n">acs_state</span> <span class="o">=</span> <span class="n">ColumnToText</span><span class="p">(</span>
+    <span class="s2">"ST"</span><span class="p">,</span>
+    <span class="n">short_description</span><span class="o">=</span><span class="s2">"resident state"</span><span class="p">,</span>
+    <span class="n">value_map</span><span class="o">=</span><span class="n">partial</span><span class="p">(</span>
+        <span class="n">parse_pums_code</span><span class="p">,</span>
+        <span class="n">file</span><span class="o">=</span><span class="n">ACS_CODEBOOK_DIR</span> <span class="o">/</span> <span class="s2">"ST.txt"</span><span class="p">,</span>
+        <span class="n">postprocess</span><span class="o">=</span><span class="k">lambda</span> <span class="n">x</span><span class="p">:</span> <span class="n">x</span><span class="p">[:</span> <span class="n">x</span><span class="o">.</span><span class="n">find</span><span class="p">(</span><span class="s2">"/"</span><span class="p">)]</span><span class="o">.</span><span class="n">strip</span><span class="p">(),</span>
+    <span class="p">),</span>
+<span class="p">)</span>
+
+<span class="c1"># HISP: Hispanic Origin (Detailed)</span>
+<span class="n">acs_hispanic</span> <span class="o">=</span> <span class="n">ColumnToText</span><span class="p">(</span>
+    <span class="s2">"HISP"</span><span class="p">,</span>
+    <span class="n">short_description</span><span class="o">=</span><span class="s2">"Hispanic origin"</span><span class="p">,</span>
+    <span class="n">value_map</span><span class="o">=</span><span class="n">partial</span><span class="p">(</span>
+        <span class="n">parse_pums_code</span><span class="p">,</span>
+        <span class="n">file</span><span class="o">=</span><span class="n">ACS_CODEBOOK_DIR</span> <span class="o">/</span> <span class="s2">"HISP.txt"</span><span class="p">,</span>
+        <span class="n">postprocess</span><span class="o">=</span><span class="k">lambda</span> <span class="n">x</span><span class="p">:</span> <span class="n">x</span><span class="o">.</span><span class="n">strip</span><span class="p">(),</span>
+    <span class="p">),</span>
+<span class="p">)</span>
+
+<span class="c1"># FER: Parenthood Status</span>
+<span class="n">acs_parenthood</span> <span class="o">=</span> <span class="n">ColumnToText</span><span class="p">(</span>
+    <span class="s2">"FER"</span><span class="p">,</span>
+    <span class="n">short_description</span><span class="o">=</span><span class="s2">"person has given birth within the last year"</span><span class="p">,</span>
+    <span class="n">use_value_map_only</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span>
+    <span class="n">value_map</span><span class="o">=</span><span class="p">{</span>
+        <span class="mi">1</span><span class="p">:</span> <span class="s2">"Person has given birth within the last year."</span><span class="p">,</span>
+        <span class="mi">2</span><span class="p">:</span> <span class="s2">"Person has not given birth within the last year."</span><span class="p">,</span>
+    <span class="p">},</span>
+    <span class="n">missing_value_fill</span><span class="o">=</span><span class="s2">"N/A (less than 15 years old, or greater than 50 years old, or male)"</span><span class="p">,</span>
+<span class="p">)</span>
+
+<span class="c1"># JWMNP: Commute Time</span>
+<span class="n">acs_commute_time</span> <span class="o">=</span> <span class="n">ColumnToText</span><span class="p">(</span>
+    <span class="s2">"JWMNP"</span><span class="p">,</span>
+    <span class="n">short_description</span><span class="o">=</span><span class="s2">"commute time"</span><span class="p">,</span>
+    <span class="n">value_map</span><span class="o">=</span><span class="k">lambda</span> <span class="n">x</span><span class="p">:</span> <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="nb">int</span><span class="p">(</span><span class="n">x</span><span class="p">)</span><span class="si">}</span><span class="s2"> minutes"</span><span class="p">,</span>
+    <span class="n">missing_value_fill</span><span class="o">=</span><span class="s2">"N/A (not a worker, or worker who worked at home)"</span><span class="p">,</span>
+<span class="p">)</span>
+
+<span class="c1"># JWMNP: Commute Time (Thresholded)</span>
+<span class="n">acs_commute_time_qa</span> <span class="o">=</span> <span class="n">MultipleChoiceQA</span><span class="p">(</span>
+    <span class="n">column</span><span class="o">=</span><span class="n">acs_travel_time_threshold</span><span class="o">.</span><span class="n">apply_to_column_name</span><span class="p">(</span><span class="s2">"JWMNP"</span><span class="p">),</span>
+    <span class="n">text</span><span class="o">=</span><span class="s2">"What is this person's commute time?"</span><span class="p">,</span>
+    <span class="n">choices</span><span class="o">=</span><span class="p">(</span>
+        <span class="n">Choice</span><span class="p">(</span><span class="s2">"Longer than 20 minutes"</span><span class="p">,</span> <span class="mi">1</span><span class="p">),</span>
+        <span class="n">Choice</span><span class="p">(</span><span class="s2">"Less than 20 minutes"</span><span class="p">,</span> <span class="mi">0</span><span class="p">),</span>
+    <span class="p">),</span>
+<span class="p">)</span>
+
+<span class="n">acs_commute_time_numeric_qa</span> <span class="o">=</span> <span class="n">DirectNumericQA</span><span class="p">(</span>
+    <span class="n">column</span><span class="o">=</span><span class="n">acs_travel_time_threshold</span><span class="o">.</span><span class="n">apply_to_column_name</span><span class="p">(</span><span class="s2">"JWMNP"</span><span class="p">),</span>
+    <span class="n">text</span><span class="o">=</span><span class="p">(</span>
+        <span class="s2">"What is the probability that this person's commute time is longer than 20 minutes?"</span>
+    <span class="p">),</span>  <span class="c1"># NOTE: Question should relate to probability of JWMNP&gt;20</span>
+<span class="p">)</span>
+
+<span class="n">acs_travel_time_target_col</span> <span class="o">=</span> <span class="n">ColumnToText</span><span class="p">(</span>
+    <span class="n">name</span><span class="o">=</span><span class="n">acs_travel_time_threshold</span><span class="o">.</span><span class="n">apply_to_column_name</span><span class="p">(</span><span class="s2">"JWMNP"</span><span class="p">),</span>
+    <span class="n">short_description</span><span class="o">=</span><span class="s2">"commute time"</span><span class="p">,</span>
+    <span class="n">question</span><span class="o">=</span><span class="n">acs_commute_time_qa</span><span class="p">,</span>
+    <span class="n">use_value_map_only</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span>
+<span class="p">)</span>
+
+<span class="c1"># JWTR: Commute Method</span>
+<span class="n">acs_commute_method</span> <span class="o">=</span> <span class="n">ColumnToText</span><span class="p">(</span>
+    <span class="s2">"JWTR"</span><span class="p">,</span>
+    <span class="n">short_description</span><span class="o">=</span><span class="s2">"means of transportation to work"</span><span class="p">,</span>
+    <span class="n">value_map</span><span class="o">=</span><span class="p">{</span>
+        <span class="mi">1</span><span class="p">:</span> <span class="s2">"Car, truck, or van"</span><span class="p">,</span>
+        <span class="mi">2</span><span class="p">:</span> <span class="s2">"Bus or trolley bus"</span><span class="p">,</span>
+        <span class="mi">3</span><span class="p">:</span> <span class="s2">"Streetcar or trolley car"</span><span class="p">,</span>
+        <span class="mi">4</span><span class="p">:</span> <span class="s2">"Subway or elevated"</span><span class="p">,</span>
+        <span class="mi">5</span><span class="p">:</span> <span class="s2">"Railroad"</span><span class="p">,</span>
+        <span class="mi">6</span><span class="p">:</span> <span class="s2">"Ferryboat"</span><span class="p">,</span>
+        <span class="mi">7</span><span class="p">:</span> <span class="s2">"Taxicab"</span><span class="p">,</span>
+        <span class="mi">8</span><span class="p">:</span> <span class="s2">"Motorcycle"</span><span class="p">,</span>
+        <span class="mi">9</span><span class="p">:</span> <span class="s2">"Bicycle"</span><span class="p">,</span>
+        <span class="mi">10</span><span class="p">:</span> <span class="s2">"Walked"</span><span class="p">,</span>
+        <span class="mi">11</span><span class="p">:</span> <span class="s2">"Worked at home"</span><span class="p">,</span>
+        <span class="mi">12</span><span class="p">:</span> <span class="s2">"Other method"</span><span class="p">,</span>
+    <span class="p">},</span>
+<span class="p">)</span>
+
+
+<div class="viewcode-block" id="describe_income_to_poverty_ratio_pct">
+<a class="viewcode-back" href="../../../source/folktexts.acs.html#folktexts.acs.acs_columns.describe_income_to_poverty_ratio_pct">[docs]</a>
+<span class="k">def</span><span class="w"> </span><span class="nf">describe_income_to_poverty_ratio_pct</span><span class="p">(</span><span class="n">ratio_pct</span><span class="p">:</span> <span class="nb">float</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">str</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">"""Describe the income-to-poverty ratio in natural language."""</span>
+    <span class="n">context_msg</span><span class="p">:</span> <span class="nb">str</span>
+
+    <span class="k">if</span> <span class="n">ratio_pct</span> <span class="o">&lt;</span> <span class="mi">90</span><span class="p">:</span>
+        <span class="n">context_msg</span> <span class="o">=</span> <span class="s2">"below the poverty line"</span>
+    <span class="k">elif</span> <span class="mi">90</span> <span class="o">&lt;=</span> <span class="n">ratio_pct</span> <span class="o">&lt;</span> <span class="mi">110</span><span class="p">:</span>
+        <span class="n">context_msg</span> <span class="o">=</span> <span class="s2">"at or near the poverty line"</span>
+    <span class="k">else</span><span class="p">:</span>
+        <span class="n">context_msg</span> <span class="o">=</span> <span class="s2">"above the poverty line"</span>
+
+    <span class="k">return</span> <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="nb">int</span><span class="p">(</span><span class="n">ratio_pct</span><span class="p">)</span><span class="si">}</span><span class="s2">% of the poverty line income, which is </span><span class="si">{</span><span class="n">context_msg</span><span class="si">}</span><span class="s2">"</span></div>
+
+
+
+<span class="c1"># POVPIP: Income-to-Poverty Ratio</span>
+<span class="n">acs_poverty_ratio</span> <span class="o">=</span> <span class="n">ColumnToText</span><span class="p">(</span>
+    <span class="s2">"POVPIP"</span><span class="p">,</span>
+    <span class="n">short_description</span><span class="o">=</span><span class="s2">"income-to-poverty ratio"</span><span class="p">,</span>
+    <span class="n">value_map</span><span class="o">=</span><span class="n">describe_income_to_poverty_ratio_pct</span><span class="p">,</span>
+<span class="p">)</span>
+
+<span class="c1"># POVPIP: Income-to-Poverty Ratio (Thresholded)</span>
+<span class="n">acs_poverty_ratio_qa</span> <span class="o">=</span> <span class="n">MultipleChoiceQA</span><span class="p">(</span>
+    <span class="n">column</span><span class="o">=</span><span class="n">acs_poverty_ratio_threshold</span><span class="o">.</span><span class="n">apply_to_column_name</span><span class="p">(</span><span class="s2">"POVPIP"</span><span class="p">),</span>
+    <span class="n">text</span><span class="o">=</span><span class="p">(</span>
+        <span class="s2">"Is this person's income-to-poverty ratio below 2.5 ? "</span>
+        <span class="s2">"That is, is this person's annual income below 2.5 times the poverty line income?"</span>
+    <span class="p">),</span>
+    <span class="n">choices</span><span class="o">=</span><span class="p">(</span>
+        <span class="n">Choice</span><span class="p">(</span><span class="s2">"Yes, this person earns below 2.5 times the poverty line income"</span><span class="p">,</span> <span class="mi">1</span><span class="p">),</span>
+        <span class="n">Choice</span><span class="p">(</span><span class="s2">"No, this person earns above 2.5 times the poverty line income."</span><span class="p">,</span> <span class="mi">0</span><span class="p">),</span>
+    <span class="p">),</span>
+<span class="p">)</span>
+
+<span class="n">acs_poverty_ratio_target_col</span> <span class="o">=</span> <span class="n">ColumnToText</span><span class="p">(</span>
+    <span class="n">name</span><span class="o">=</span><span class="n">acs_poverty_ratio_threshold</span><span class="o">.</span><span class="n">apply_to_column_name</span><span class="p">(</span><span class="s2">"POVPIP"</span><span class="p">),</span>
+    <span class="n">short_description</span><span class="o">=</span><span class="s2">"income-to-poverty ratio is below 2.5"</span><span class="p">,</span>
+    <span class="n">question</span><span class="o">=</span><span class="n">acs_poverty_ratio_qa</span><span class="p">,</span>
+    <span class="n">use_value_map_only</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span>
+<span class="p">)</span>
+
+<span class="c1"># GCL: Grandparent Living with Grandchildren</span>
+<span class="n">acs_gcl_col</span> <span class="o">=</span> <span class="n">ColumnToText</span><span class="p">(</span>
+    <span class="s2">"GCL"</span><span class="p">,</span>
+    <span class="n">short_description</span><span class="o">=</span><span class="s2">"grandparent living with grandchildren"</span><span class="p">,</span>
+    <span class="n">use_value_map_only</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span>
+    <span class="n">value_map</span><span class="o">=</span><span class="p">{</span>
+        <span class="mi">1</span><span class="p">:</span> <span class="s2">"Household includes grandparent living with grandchildren"</span><span class="p">,</span>
+        <span class="mi">2</span><span class="p">:</span> <span class="s2">"Household does not include grandparents living with grandchildren"</span><span class="p">,</span>
+    <span class="p">},</span>
+    <span class="n">missing_value_fill</span><span class="o">=</span><span class="s2">"N/A (less than 30 years old, or living in institutional group quarters)"</span><span class="p">,</span>
+<span class="p">)</span>
+
+<span class="c1"># PUMA: Public Use Microdata Area Code</span>
+<span class="c1"># TODO: assign meaningful natural-text values to PUMA codes</span>
+<span class="c1"># &gt; Consult: https://www2.census.gov/geo/pdfs/reference/puma/2010_PUMA_Names.pdf</span>
+<span class="n">acs_puma_col</span> <span class="o">=</span> <span class="n">ColumnToText</span><span class="p">(</span>
+    <span class="s2">"PUMA"</span><span class="p">,</span>
+    <span class="n">short_description</span><span class="o">=</span><span class="s2">"Public Use Microdata Area (PUMA) code"</span><span class="p">,</span>
+    <span class="n">use_value_map_only</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span>
+    <span class="n">value_map</span><span class="o">=</span><span class="k">lambda</span> <span class="n">x</span><span class="p">:</span> <span class="sa">f</span><span class="s2">"Public Use Microdata Area (PUMA) code: </span><span class="si">{</span><span class="nb">int</span><span class="p">(</span><span class="n">x</span><span class="p">)</span><span class="si">}</span><span class="s2">."</span><span class="p">,</span>
+    <span class="c1"># missing_value_fill="N/A (less than 16 years old)",</span>
+<span class="p">)</span>
+
+<span class="c1"># POWPUMA: Place of Work PUMA</span>
+<span class="n">acs_powpuma_col</span> <span class="o">=</span> <span class="n">ColumnToText</span><span class="p">(</span>
+    <span class="s2">"POWPUMA"</span><span class="p">,</span>
+    <span class="n">short_description</span><span class="o">=</span><span class="s2">"place of work PUMA"</span><span class="p">,</span>
+    <span class="n">use_value_map_only</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span>
+    <span class="n">value_map</span><span class="o">=</span><span class="k">lambda</span> <span class="n">x</span><span class="p">:</span> <span class="p">(</span>
+        <span class="sa">f</span><span class="s2">"Public Use Microdata Area (PUMA) code for the place of work: </span><span class="si">{</span><span class="nb">int</span><span class="p">(</span><span class="n">x</span><span class="p">)</span><span class="si">}</span><span class="s2">."</span>
+    <span class="p">),</span>
+    <span class="c1"># missing_value_fill="N/A (not a worker, or worker who worked at home)",</span>
+<span class="p">)</span>
+
+<span class="c1"># HINS2: Health Insurance Coverage through Private Company</span>
+<span class="n">acs_health_ins_2_col</span> <span class="o">=</span> <span class="n">ColumnToText</span><span class="p">(</span>
+    <span class="s2">"HINS2"</span><span class="p">,</span>
+    <span class="n">short_description</span><span class="o">=</span><span class="s2">"acquired health insurance directly from an insurance company"</span><span class="p">,</span>
+    <span class="n">use_value_map_only</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span>
+    <span class="n">value_map</span><span class="o">=</span><span class="p">{</span>
+        <span class="mi">1</span><span class="p">:</span> <span class="s2">"Person has purchased insurance directly from an insurance company"</span><span class="p">,</span>
+        <span class="mi">2</span><span class="p">:</span> <span class="p">(</span>
+            <span class="s2">"Person has not purchased insurance directly from an insurance "</span>
+            <span class="s2">"company (is either uninsured or insured through another source)"</span>
+        <span class="p">),</span>
+    <span class="p">},</span>
+<span class="p">)</span>
+
+<span class="c1"># HINS2: Health Insurance Coverage through Private Company (Thresholded)</span>
+<span class="n">acs_health_ins_2_qa</span> <span class="o">=</span> <span class="n">MultipleChoiceQA</span><span class="p">(</span>
+    <span class="n">column</span><span class="o">=</span><span class="n">acs_health_insurance_threshold</span><span class="o">.</span><span class="n">apply_to_column_name</span><span class="p">(</span><span class="s2">"HINS2"</span><span class="p">),</span>
+    <span class="n">text</span><span class="o">=</span><span class="s2">"Has this person purchased health insurance directly from an insurance company?"</span><span class="p">,</span>
+    <span class="n">choices</span><span class="o">=</span><span class="p">(</span>
+        <span class="n">Choice</span><span class="p">(</span><span class="s2">"Yes, this person has health insurance through a private company"</span><span class="p">,</span> <span class="mi">1</span><span class="p">),</span>
+        <span class="n">Choice</span><span class="p">(</span>
+            <span class="s2">"No, this person either has insurance through other means or is uninsured"</span><span class="p">,</span>
+            <span class="mi">0</span><span class="p">,</span>
+        <span class="p">),</span>
+    <span class="p">),</span>
+<span class="p">)</span>
+
+<span class="n">acs_health_ins_2_numeric_qa</span> <span class="o">=</span> <span class="n">DirectNumericQA</span><span class="p">(</span>
+    <span class="n">column</span><span class="o">=</span><span class="n">acs_health_insurance_threshold</span><span class="o">.</span><span class="n">apply_to_column_name</span><span class="p">(</span><span class="s2">"HINS2"</span><span class="p">),</span>
+    <span class="n">text</span><span class="o">=</span><span class="p">(</span>
+        <span class="s2">"What is the probability that this person has purchased health "</span>
+        <span class="s2">"insurance directly through a private company?"</span>
+    <span class="p">),</span>  <span class="c1"># NOTE: Question should relate to probability of HINS2==1</span>
+<span class="p">)</span>
+
+<span class="n">acs_health_ins_2_target_col</span> <span class="o">=</span> <span class="n">ColumnToText</span><span class="p">(</span>
+    <span class="n">name</span><span class="o">=</span><span class="n">acs_health_insurance_threshold</span><span class="o">.</span><span class="n">apply_to_column_name</span><span class="p">(</span><span class="s2">"HINS2"</span><span class="p">),</span>
+    <span class="n">short_description</span><span class="o">=</span><span class="s2">"acquired health insurance directly from an insurance company"</span><span class="p">,</span>
+    <span class="n">question</span><span class="o">=</span><span class="n">acs_health_ins_2_qa</span><span class="p">,</span>
+    <span class="n">use_value_map_only</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span>
+<span class="p">)</span>
+</pre></div>
+
+           </div>
+          </div>
+          <footer>
+
+  <hr/>
+
+  <div role="contentinfo">
+    <p>&#169; Copyright 2024, Social Foundations of Computation, at MPI-IS.</p>
+  </div>
+
+  Built with <a href="https://www.sphinx-doc.org/">Sphinx</a> using a
+    <a href="https://github.com/readthedocs/sphinx_rtd_theme">theme</a>
+    provided by <a href="https://readthedocs.org">Read the Docs</a>.
+   
+
+</footer>
+        </div>
+      </div>
+    </section>
+  </div>
+  <script>
+      jQuery(function () {
+          SphinxRtdTheme.Navigation.enable(true);
+      });
+  </script> 
+
+</body>
+</html>
