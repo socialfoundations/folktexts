@@ -4,9 +4,9 @@
 ![PyPI status](https://github.com/socialfoundations/folktexts/actions/workflows/python-publish.yml/badge.svg)
 ![Documentation status](https://github.com/socialfoundations/folktexts/actions/workflows/python-docs.yml/badge.svg)
 ![PyPI version](https://badgen.net/pypi/v/folktexts)
-![PyPI - License](https://img.shields.io/pypi/l/folktexts)
+![PyPI - License](https://raw.githubusercontent.com/socialfoundations/folktexts/main/docs/_static/badges/license.svg)
 ![Python compatibility](https://badgen.net/pypi/python/folktexts)
-[![Huggingface dataset](https://img.shields.io/badge/HuggingFace-FDEE21?style=flat&logo=huggingface&logoColor=black&color=%23FFD21E)](https://huggingface.co/datasets/acruz/folktexts)
+[![Huggingface dataset](https://raw.githubusercontent.com/socialfoundations/folktexts/main/docs/_static/badges/huggingface.svg)](https://huggingface.co/datasets/acruz/folktexts)
 
 
 <img src="docs/_static/logo-wider.png">
